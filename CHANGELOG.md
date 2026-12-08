@@ -13,3 +13,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Architecture Decision Records managed with adr-tools
 - README and changelog
 - Issue and pull request templates, contributing guide
+- CI: build and tests on every pull request
