@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ArgoCmsApiApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ArgoCmsApiApplication.class, args);
-	}
-
+  public static void main(String[] args) {
+    SpringApplication.run(ArgoCmsApiApplication.class, args);
+  }
 }

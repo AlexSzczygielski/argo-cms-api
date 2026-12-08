@@ -15,3 +15,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Issue and pull request templates, contributing guide
 - CI: build and tests on every pull request
 - CI: pull request titles checked against Conventional Commits
+- Code formatting with Spotless (google-java-format), enforced in the build

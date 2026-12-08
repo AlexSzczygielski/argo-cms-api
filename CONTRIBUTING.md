@@ -18,6 +18,7 @@ PR titles follow [Conventional Commits](https://www.conventionalcommits.org/): `
 
 ## Before opening a pull request
 
+- [ ] Code formatted: `./gradlew spotlessApply`
 - [ ] Tests added or updated, and `./gradlew build` passes
 - [ ] `CHANGELOG.md` updated under `[Unreleased]` (if the change matters to a reader)
 - [ ] ADR added for significant decisions: `adr new "Title"` (see [ADR 0001](docs/adr/0001-record-architecture-decisions.md))
