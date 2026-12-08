@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.0] - 2026-12-08
+
 ### Added
 
 - Spring Boot 4.2 project skeleton (Java 25, Gradle)
@@ -16,3 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: build and tests on every pull request
 - CI: pull request titles checked against Conventional Commits
 - Code formatting with Spotless (google-java-format), enforced in the build
+
+[Unreleased]: https://github.com/AlexSzczygielski/argo-cms-api/compare/v0.0.0...HEAD
+[0.0.0]: https://github.com/AlexSzczygielski/argo-cms-api/releases/tag/v0.0.0
