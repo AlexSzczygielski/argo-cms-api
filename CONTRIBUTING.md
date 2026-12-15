@@ -7,6 +7,14 @@
 3. Open a pull request with `Closes #<issue>` in the description.
 4. Merge with **squash and merge** once CI is green. The PR title becomes the commit message on `main`.
 
+## Test first
+
+Write tests before the code. It is advised to follow the Red-Green-Refactor strategy:
+
+1. **Red:** write a test for the new feature, describing how the app should act.
+2. **Green:** write a solution that passes.
+3. **Refactor:** clean up the code.
+
 ## Commit messages and PR titles
 
 PR titles follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <description>`
