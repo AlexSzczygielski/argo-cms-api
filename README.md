@@ -1,6 +1,10 @@
 # argo-cms-api
 
 [![Build](https://github.com/AlexSzczygielski/argo-cms-api/actions/workflows/build.yaml/badge.svg)](https://github.com/AlexSzczygielski/argo-cms-api/actions/workflows/build.yaml)
+![Java](https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
 REST API for a content management system, built with Spring Boot.
 
@@ -11,16 +15,26 @@ It is a rewrite of the custom PHP CMS behind [argo_website](https://github.com/A
 ## Tech stack
 
 - Java 25
-- Spring Boot 4.2 (Web MVC, Security, Validation, Actuator)
+- Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation, Actuator)
+- PostgreSQL
 - Gradle
+- Docker Compose for local development, Testcontainers for tests
 
 ## Getting started
 
-Requirements: JDK 25.
+Requirements: JDK 25 and Docker.
+
+Copy `.env.example` to `.env` and fill in all values:
 
 ```bash
-./gradlew build     # compile and run tests
-./gradlew bootRun   # start the app on http://localhost:8080
+cp .env.example .env
+```
+
+Then:
+
+```bash
+./gradlew build     # compile and run tests (tests start their own PostgreSQL container)
+./gradlew bootRun   # start PostgreSQL with Docker Compose and the app on http://localhost:8080
 ```
 
 ## Architecture decisions
