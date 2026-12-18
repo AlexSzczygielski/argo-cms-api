@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - PostgreSQL database: Docker Compose for local development, Testcontainers for tests
+- Database migrations with Flyway: `users` and `posts` tables
 
 ## [0.0.0] - 2026-12-08
 
