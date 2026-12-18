@@ -16,7 +16,7 @@ It is a rewrite of the custom PHP CMS behind [argo_website](https://github.com/A
 
 - Java 25
 - Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation, Actuator)
-- PostgreSQL
+- PostgreSQL, with Flyway migrations
 - Gradle
 - Docker Compose for local development, Testcontainers for tests
 
@@ -36,6 +36,8 @@ Then:
 ./gradlew build     # compile and run tests (tests start their own PostgreSQL container)
 ./gradlew bootRun   # start PostgreSQL with Docker Compose and the app on http://localhost:8080
 ```
+
+`bootRun` uses the `local` profile and fills the database with sample users and posts. This sample data is only for local development: tests insert their own data, and the built jar does not contain it ([ADR 7](docs/adr/0007-load-local-sample-data-with-a-repeatable-flyway-migration.md)).
 
 ## Architecture decisions
 

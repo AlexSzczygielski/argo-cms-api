@@ -14,6 +14,10 @@ java {
 	}
 }
 
+sourceSets {
+	local
+}
+
 repositories {
 	mavenCentral()
 }
@@ -42,6 +46,29 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 	inputs.file('compose.yaml')
+}
+
+tasks.named('bootRun') {
+	systemProperty 'spring.profiles.active', 'local'
+	classpath += sourceSets.local.output
+}
+
+def checkJarHasOnlyMigrations = tasks.register('checkJarHasOnlyMigrations') {
+	def jar = tasks.named('bootJar').flatMap { it.archiveFile }
+	inputs.file(jar)
+	doLast {
+		def found = zipTree(jar.get()).matching {
+			include 'BOOT-INF/classes/db/**'
+			exclude 'BOOT-INF/classes/db/migration/**'
+		}.files
+		if (!found.isEmpty()) {
+			throw new GradleException("Only db/migration may be in the jar under db/, found: ${found*.name}")
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn checkJarHasOnlyMigrations
 }
 
 spotless {

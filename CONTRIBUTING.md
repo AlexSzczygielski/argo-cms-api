@@ -24,6 +24,12 @@ PR titles follow [Conventional Commits](https://www.conventionalcommits.org/): `
 - Use imperative mood, lowercase, no period: `feat(posts): add submit endpoint`
 - Add `!` for breaking API changes: `feat(posts)!: rename date field`
 
+## Database changes
+
+- Schema changes go in a new migration in `src/main/resources/db/migration`: `V<next number>__<description>.sql`. Never edit a migration that has already run ([ADR 6](docs/adr/0006-use-flyway.md)).
+- After a schema change, update the sample data in `src/local/resources/db/sample-data/R__sample_posts.sql` if needed, so `./gradlew bootRun` still works.
+- Sample data never goes in `src/main`. The build fails if it ends up in the jar ([ADR 7](docs/adr/0007-load-local-sample-data-with-a-repeatable-flyway-migration.md)).
+
 ## Before opening a pull request
 
 - [ ] Code formatted: `./gradlew spotlessApply`
