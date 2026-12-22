@@ -15,11 +15,7 @@ class PostListItemJsonTest {
 
   private static PostListItem createPostListItem() {
     return new PostListItem(
-        7L,
-        "Some title",
-        "Some summary",
-        Instant.parse("2026-01-01T10:00:00Z"),
-        new PostListItem.Author("Ann Author"));
+        7L, "Some title", "Some summary", Instant.parse("2026-01-01T10:00:00Z"));
   }
 
   @Test
