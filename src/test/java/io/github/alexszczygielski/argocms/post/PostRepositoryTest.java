@@ -3,6 +3,7 @@ package io.github.alexszczygielski.argocms.post;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.alexszczygielski.argocms.TestcontainersConfiguration;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class PostRepositoryTest {
   @Autowired private PostRepository postRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
+
+  private static String januaryFirst(int year) {
+    return year + "-01-01T10:00:00Z";
+  }
 
   @BeforeEach
   void insertAuthor() {
@@ -64,5 +69,23 @@ class PostRepositoryTest {
         .extracting(post -> post.getPublishedAt().orElseThrow())
         .hasSize(3)
         .isSortedAccordingTo(Comparator.reverseOrder());
+  }
+
+  @Test
+  void findByStatusOrderByPublishedAtDesc_morePostsThanPageSize_returnsRequestedPage() {
+    int requiredPageSize = 2;
+    PostStatus postsStatus = PostStatus.PUBLISHED;
+    List.of(2025, 2024, 2026, 2027, 2028)
+        .forEach(year -> insertPost(postsStatus, januaryFirst(year)));
+
+    Page<Post> result =
+        postRepository.findByStatusOrderByPublishedAtDesc(
+            PostStatus.PUBLISHED, PageRequest.of(1, requiredPageSize));
+
+    assertThat(result.getContent())
+        .extracting(post -> post.getPublishedAt().orElseThrow())
+        .containsExactly(Instant.parse(januaryFirst(2026)), Instant.parse(januaryFirst(2025)));
+    assertThat(result.getTotalElements()).isEqualTo(5);
+    assertThat(result.getTotalPages()).isEqualTo(3);
   }
 }
