@@ -15,6 +15,10 @@ Write tests before the code. It is advised to follow the Red-Green-Refactor stra
 2. **Green:** write a solution that passes.
 3. **Refactor:** clean up the code.
 
+Name tests `methodName_condition_expectedResult`, e.g. `findAll_anyStatus_returnsPostWithThatStatus`. The condition is the input or state the method gets.
+
+If a test doesn't check a single method, a short sentence is fine, e.g. `contextLoads`.
+
 ## Commit messages and PR titles
 
 PR titles follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <description>`
