@@ -21,10 +21,6 @@ class PostRepositoryTest {
   @Autowired private PostRepository postRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
 
-  private static String januaryFirst(int year) {
-    return year + "-01-01T10:00:00Z";
-  }
-
   @BeforeEach
   void insertAuthor() {
     jdbcTemplate.update(
@@ -41,11 +37,15 @@ class PostRepositoryTest {
         publishedAt);
   }
 
+  private static String januaryFirst(int year) {
+    return year + "-01-01T10:00:00Z";
+  }
+
   @Test
   void findByStatusOrderByPublishedAtDesc_publishedStatus_returnsOnlyPublishedPosts() {
     insertPost(PostStatus.DRAFT, null);
     insertPost(PostStatus.PENDING, null);
-    insertPost(PostStatus.PUBLISHED, "2026-01-01T10:00:00Z");
+    insertPost(PostStatus.PUBLISHED, januaryFirst(2026));
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
@@ -54,12 +54,12 @@ class PostRepositoryTest {
     assertThat(result.getContent())
         .extracting(Post::getStatus)
         .containsExactly(PostStatus.PUBLISHED);
+    assertThat(result.getTotalElements()).isEqualTo(1);
   }
 
   @Test
   void findByStatusOrderByPublishedAtDesc_differentPublishedDates_returnsNewestFirst() {
-    List.of("2025-01-01T10:00:00Z", "2024-01-01T10:00:00Z", "2026-01-01T10:00:00Z")
-        .forEach(date -> insertPost(PostStatus.PUBLISHED, date));
+    List.of(2025, 2024, 2026).forEach(year -> insertPost(PostStatus.PUBLISHED, januaryFirst(year)));
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
@@ -74,9 +74,8 @@ class PostRepositoryTest {
   @Test
   void findByStatusOrderByPublishedAtDesc_morePostsThanPageSize_returnsRequestedPage() {
     int requiredPageSize = 2;
-    PostStatus postsStatus = PostStatus.PUBLISHED;
     List.of(2025, 2024, 2026, 2027, 2028)
-        .forEach(year -> insertPost(postsStatus, januaryFirst(year)));
+        .forEach(year -> insertPost(PostStatus.PUBLISHED, januaryFirst(year)));
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
