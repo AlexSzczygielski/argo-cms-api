@@ -1,0 +1,7 @@
+{
+  "id": 7,
+  "title": "Some title",
+  "summary": "Some summary",
+  "publishedAt": "2026-01-01T10:00:00Z",
+  "author": { "name": "Ann Author" }
+}
