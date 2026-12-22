@@ -8,6 +8,8 @@ import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
@@ -86,5 +88,15 @@ class PostRepositoryTest {
         .containsExactly(Instant.parse(januaryFirst(2026)), Instant.parse(januaryFirst(2025)));
     assertThat(result.getTotalElements()).isEqualTo(5);
     assertThat(result.getTotalPages()).isEqualTo(3);
+  }
+
+  @ParameterizedTest
+  @EnumSource
+  void findAll_anyStatus_returnsPostWithThatStatus(PostStatus status) {
+    insertPost(status, (status == PostStatus.PUBLISHED ? januaryFirst(2025) : null));
+
+    List<Post> result = postRepository.findAll();
+
+    assertThat(result).extracting(Post::getStatus).containsExactly(status);
   }
 }
