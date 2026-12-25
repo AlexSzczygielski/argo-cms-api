@@ -29,3 +29,4 @@ Hibernate only checks the mapping: `spring.jpa.hibernate.ddl-auto` is set to `va
 - If an entity does not match its table, the app fails at startup.
 - Entities must be implemented as normal classes, not records, because Hibernate needs a no-argument constructor and non-final fields that it sets after creating the object.
 - Entities from different features refer to each other by id, not by object (`Post` has `Long authorId`, not `User author`), so no entity leaves its feature (see [ADR 8](0008-group-packages-by-feature.md)).
+- Tests can insert their data with `JdbcTemplate`, so they check the JPA mapping without relying on it to prepare the data.
