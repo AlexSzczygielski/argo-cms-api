@@ -44,7 +44,7 @@ class PostIntegrationTest {
     String expectedTitle = "test title";
     insertAuthor();
     insertPost(expectedTitle, PostStatus.PUBLISHED, "2026-01-01T10:00:00Z");
-    insertPost("draft title", PostStatus.DRAFT,null);
+    insertPost("draft title", PostStatus.DRAFT, null);
 
     restTestClient
         .get()
