@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @TestConfiguration(proxyBeanMethods = false)
-class TestcontainersConfiguration {
+public class TestcontainersConfiguration {
   // keep in sync with compose.yaml; tested by ComposeImageSyncTest
   static final String POSTGRES_IMAGE = "postgres:19-alpine";
 

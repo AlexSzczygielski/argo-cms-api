@@ -15,7 +15,7 @@ It is a rewrite of the custom PHP CMS behind [argo_website](https://github.com/A
 ## Tech stack
 
 - Java 25
-- Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation, Actuator)
+- Spring Boot 4.2 (Web MVC, Data JPA, ~~Security~~, Validation, Actuator)
 - PostgreSQL, with Flyway migrations
 - Gradle
 - Docker Compose for local development, Testcontainers for tests
