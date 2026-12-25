@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL database: Docker Compose for local development, Testcontainers for tests
 - Database migrations with Flyway: `users` and `posts` tables
 - Sample users and posts for local development: a repeatable Flyway migration (`R__sample_posts.sql`), loaded when the app runs with `./gradlew bootRun`
+- `GET /api/posts`: list of published posts, newest first, with paging (`page` and `size`)
 
 ## [0.0.0] - 2026-12-08
 
