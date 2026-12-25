@@ -1,6 +1,7 @@
 package io.github.alexszczygielski.argocms.post;
 
 import io.github.alexszczygielski.argocms.TestcontainersConfiguration;
+import io.github.alexszczygielski.argocms.user.UserTestData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,35 +17,28 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 class PostIntegrationTest {
   @Autowired private RestTestClient restTestClient;
   @Autowired private JdbcTemplate jdbcTemplate;
+  private UserTestData userTestData;
+  private PostTestData postTestData;
 
-  @BeforeEach
-  void cleanDatabase() {
+  private void cleanDatabase() {
+    // posts first: they reference users
     jdbcTemplate.update("DELETE FROM posts");
     jdbcTemplate.update("DELETE FROM users");
   }
 
-  private void insertAuthor() {
-    jdbcTemplate.update(
-        "INSERT INTO users (email, first_name, last_name) VALUES ('author@example.com', 'Ann', 'Author')");
-  }
-
-  private void insertPost(String title, PostStatus status, String publishedAt) {
-    jdbcTemplate.update(
-        """
-        INSERT INTO posts (author_id, title, status, published_at)
-        VALUES ((SELECT id FROM users WHERE email = 'author@example.com'), ?, ?, ?::timestamptz)
-        """,
-        title,
-        status.name(),
-        publishedAt);
+  @BeforeEach
+  void setUp() {
+    userTestData = new UserTestData(jdbcTemplate);
+    postTestData = new PostTestData(jdbcTemplate);
+    cleanDatabase();
   }
 
   @Test
   void listPosts_publishedAndDraftPosts_returnsOnlyPublished() {
     String expectedTitle = "test title";
-    insertAuthor();
-    insertPost(expectedTitle, PostStatus.PUBLISHED, "2026-01-01T10:00:00Z");
-    insertPost("draft title", PostStatus.DRAFT, null);
+    userTestData.insertAuthor();
+    postTestData.insertPost(expectedTitle, PostStatus.PUBLISHED, "2026-01-01T10:00:00Z");
+    postTestData.insertPost("draft title", PostStatus.DRAFT, null);
 
     restTestClient
         .get()

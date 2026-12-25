@@ -3,6 +3,7 @@ package io.github.alexszczygielski.argocms.post;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.alexszczygielski.argocms.TestcontainersConfiguration;
+import io.github.alexszczygielski.argocms.user.UserTestData;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -22,21 +23,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class PostRepositoryTest {
   @Autowired private PostRepository postRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
+  private UserTestData userTestData;
+  private PostTestData postTestData;
 
   @BeforeEach
-  void insertAuthor() {
-    jdbcTemplate.update(
-        "INSERT INTO users (email, first_name, last_name) VALUES ('author@example.com', 'Ann', 'Author')");
-  }
-
-  private void insertPost(PostStatus status, String publishedAt) {
-    jdbcTemplate.update(
-        """
-        INSERT INTO posts (author_id, title, status, published_at)
-        VALUES ((SELECT id FROM users WHERE email = 'author@example.com'), 'Some title', ?, ?::timestamptz)
-        """,
-        status.name(),
-        publishedAt);
+  void setUp() {
+    userTestData = new UserTestData(jdbcTemplate);
+    postTestData = new PostTestData(jdbcTemplate);
+    userTestData.insertAuthor();
   }
 
   private static String januaryFirst(int year) {
@@ -45,9 +39,9 @@ class PostRepositoryTest {
 
   @Test
   void findByStatusOrderByPublishedAtDesc_publishedStatus_returnsOnlyPublishedPosts() {
-    insertPost(PostStatus.DRAFT, null);
-    insertPost(PostStatus.PENDING, null);
-    insertPost(PostStatus.PUBLISHED, januaryFirst(2026));
+    postTestData.insertPost(PostStatus.DRAFT, null);
+    postTestData.insertPost(PostStatus.PENDING, null);
+    postTestData.insertPost(PostStatus.PUBLISHED, januaryFirst(2026));
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
@@ -61,7 +55,8 @@ class PostRepositoryTest {
 
   @Test
   void findByStatusOrderByPublishedAtDesc_differentPublishedDates_returnsNewestFirst() {
-    List.of(2025, 2024, 2026).forEach(year -> insertPost(PostStatus.PUBLISHED, januaryFirst(year)));
+    List.of(2025, 2024, 2026)
+        .forEach(year -> postTestData.insertPost(PostStatus.PUBLISHED, januaryFirst(year)));
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
@@ -77,7 +72,7 @@ class PostRepositoryTest {
   void findByStatusOrderByPublishedAtDesc_morePostsThanPageSize_returnsRequestedPage() {
     int requiredPageSize = 2;
     List.of(2025, 2024, 2026, 2027, 2028)
-        .forEach(year -> insertPost(PostStatus.PUBLISHED, januaryFirst(year)));
+        .forEach(year -> postTestData.insertPost(PostStatus.PUBLISHED, januaryFirst(year)));
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
@@ -93,7 +88,7 @@ class PostRepositoryTest {
   @ParameterizedTest
   @EnumSource
   void findAll_anyStatus_returnsPostWithThatStatus(PostStatus status) {
-    insertPost(status, (status == PostStatus.PUBLISHED ? januaryFirst(2025) : null));
+    postTestData.insertPost(status, (status == PostStatus.PUBLISHED ? januaryFirst(2025) : null));
 
     List<Post> result = postRepository.findAll();
 
