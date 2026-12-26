@@ -7,6 +7,7 @@ import io.github.alexszczygielski.argocms.user.UserTestData;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,6 +34,10 @@ class PostRepositoryTest {
     userTestData.insertAuthor();
   }
 
+  private static String januaryFirst() {
+    return januaryFirst(2026);
+  }
+
   private static String januaryFirst(int year) {
     return year + "-01-01T10:00:00Z";
   }
@@ -41,7 +46,7 @@ class PostRepositoryTest {
   void findByStatusOrderByPublishedAtDesc_publishedStatus_returnsOnlyPublishedPosts() {
     postTestData.insertPost(PostStatus.DRAFT, null);
     postTestData.insertPost(PostStatus.PENDING, null);
-    postTestData.insertPost(PostStatus.PUBLISHED, januaryFirst(2026));
+    postTestData.insertPost(PostStatus.PUBLISHED, januaryFirst());
 
     Page<Post> result =
         postRepository.findByStatusOrderByPublishedAtDesc(
@@ -83,6 +88,44 @@ class PostRepositoryTest {
         .containsExactly(Instant.parse(januaryFirst(2026)), Instant.parse(januaryFirst(2025)));
     assertThat(result.getTotalElements()).isEqualTo(5);
     assertThat(result.getTotalPages()).isEqualTo(3);
+  }
+
+  @Test
+  void findByIdAndStatus_differentStatus_returnsEmpty() {
+    PostStatus requestedStatus = PostStatus.PUBLISHED;
+    PostStatus differentStatus = PostStatus.DRAFT;
+    postTestData.insertPost(requestedStatus, januaryFirst());
+    long differentStatusPostId = postTestData.insertPost(differentStatus, null);
+
+    Optional<Post> result =
+        postRepository.findByIdAndStatus(differentStatusPostId, requestedStatus);
+
+    assertThat(result).isEmpty();
+  }
+
+  @Test
+  void findByIdAndStatus_missingPost_returnsEmpty() {
+    long insertedPostId = postTestData.insertPost(PostStatus.PUBLISHED, januaryFirst());
+
+    Optional<Post> result =
+        postRepository.findByIdAndStatus(insertedPostId + 1, PostStatus.PUBLISHED);
+
+    assertThat(result).isEmpty();
+  }
+
+  @ParameterizedTest
+  @EnumSource
+  void findByIdAndStatus_matchingStatus_returnsPost(PostStatus requestedStatus) {
+    long postId =
+        postTestData.insertPost(
+            requestedStatus, (requestedStatus == PostStatus.PUBLISHED ? januaryFirst() : null));
+
+    Optional<Post> result = postRepository.findByIdAndStatus(postId, requestedStatus);
+
+    assertThat(result)
+        .get()
+        .extracting(Post::getId, Post::getStatus)
+        .containsExactly(postId, requestedStatus);
   }
 
   @ParameterizedTest

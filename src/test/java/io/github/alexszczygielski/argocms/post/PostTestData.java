@@ -1,6 +1,7 @@
 package io.github.alexszczygielski.argocms.post;
 
 import io.github.alexszczygielski.argocms.user.UserTestData;
+import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class PostTestData {
@@ -11,25 +12,28 @@ class PostTestData {
   }
 
   /** Insert the author with {@link UserTestData#insertAuthor()} first. */
-  void insertPost(PostStatus status, String publishedAt) {
-    insertPost("Some title", status, publishedAt);
+  long insertPost(PostStatus status, String publishedAt) {
+    return insertPost("Some title", status, publishedAt);
   }
 
   /** Insert the author with {@link UserTestData#insertAuthor()} first. */
-  void insertPost(String title, PostStatus status, String publishedAt) {
-    insertPost(UserTestData.AUTHOR_EMAIL, title, status, publishedAt);
+  long insertPost(String title, PostStatus status, String publishedAt) {
+    return insertPost(UserTestData.AUTHOR_EMAIL, title, status, publishedAt);
   }
 
   /** Insert the author with {@link UserTestData#insertAuthor()} first. */
-  private void insertPost(String email, String title, PostStatus status, String publishedAt) {
-    jdbcTemplate.update(
-        """
-        INSERT INTO posts (author_id, title, status, published_at)
-        VALUES ((SELECT id FROM users WHERE email = ?), ?, ?, ?::timestamptz)
-        """,
-        email,
-        title,
-        status.name(),
-        publishedAt);
+  private long insertPost(String email, String title, PostStatus status, String publishedAt) {
+    return Objects.requireNonNull(
+        jdbcTemplate.queryForObject(
+            """
+            INSERT INTO posts (author_id, title, status, published_at)
+            VALUES ((SELECT id FROM users WHERE email = ?), ?, ?, ?::timestamptz)
+            RETURNING id
+            """,
+            Long.class,
+            email,
+            title,
+            status.name(),
+            publishedAt));
   }
 }
